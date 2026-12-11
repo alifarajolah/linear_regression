@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>یادگیری ماشین سه‌بعدی</title>
+  <meta name="description" content="ارائه‌ی سه‌بعدی و تعاملی چهار مثال حل‌شده‌ی یادگیری ماشین: رگرسیون خطی، رده‌بندی کمترین مربعات، فیشر و رگرسیون لجستیک">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld">
+    <div class="ring"></div>
+    <div class="t">در حال آماده‌سازی صحنه‌ی سه‌بعدی…</div>
+    <div class="s" id="loaderMsg">بارگذاری کتابخانه‌های Three.js و KaTeX</div>
+  </div>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">θ</div>
+      <div>یادگیری ماشین به زبان تصویر<small>چهار مثال حل‌شده — سه‌بعدی و تعاملی</small></div>
+    </div>
+    <nav class="chapters" id="chapters"></nav>
+    <div class="tools">
+      <button class="icon-btn" id="fontDown" title="کوچک‌کردن متن">A−</button>
+      <button class="icon-btn" id="fontUp" title="بزرگ‌کردن متن">A+</button>
+      <button class="icon-btn" id="fullBtn" title="تمام‌صفحه (F)">⛶</button>
+    </div>
+    <div class="progress"><div id="progress"></div></div>
+  </header>
+
+  <main class="main">
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+
+    <section class="stage" id="stage">
+      <div class="hud">
+        <button class="icon-btn" id="viewReset" title="بازگشت به نمای اصلی (R)">⟲</button>
+        <button class="icon-btn" id="viewTop" title="نمای از بالا (T)">⊤</button>
+        <button class="icon-btn" id="viewRotate" title="چرخش خودکار (O)">↻</button>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="hint" id="hint">🖱️ بکشید: چرخش · اسکرول: بزرگ‌نمایی · کلیک‌راست: جابه‌جایی · روی نقطه‌ها بروید تا جزئیات را ببینید</div>
+    </section>
+  </main>
+
+  <footer class="navbar">
+    <button class="nav-btn" id="prevBtn">→ <span class="txt">قبلی</span></button>
+    <div class="dots" id="dots"></div>
+    <span class="counter" id="counter"></span>
+    <button class="nav-btn next" id="nextBtn"><span class="txt">بعدی</span> ←</button>
+  </footer>
+</div>
+
+<div id="tooltip"></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+  import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+  window.__three = { THREE, OrbitControls, CSS2DRenderer, CSS2DObject };
+
+  // اسکریپت‌های برنامه به‌صورت معمولی بارگذاری می‌شوند تا با باز کردن مستقیم فایل هم کار کنند
+  const files = ['js/ml.js', 'js/kit.js', 'js/slides-intro.js', 'js/slides-ch1.js', 'js/slides-ch2.js',
+                 'js/slides-ch3.js', 'js/slides-ch4.js', 'js/main.js'];
+  (async () => {
+    for (const f of files) {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = f + '?v=' + Date.now(); s.onload = res; s.onerror = () => rej(new Error(f));
+        document.body.appendChild(s);
+      });
+    }
+  })().catch(e => {
+    document.getElementById('loaderMsg').textContent = 'خطا در بارگذاری فایل ' + e.message;
+  });
+</script>
+<script>
+  // اگر کتابخانه‌ها بارگذاری نشدند (مثلاً اینترنت قطع است) پیام بده
+  setTimeout(() => {
+    if (!window.__three) {
+      document.getElementById('loaderMsg').innerHTML =
+        'کتابخانه‌ی Three.js بارگذاری نشد. برای اجرای این ارائه اتصال اینترنت لازم است (کتابخانه‌ها از CDN بارگذاری می‌شوند). صفحه را دوباره بارگذاری کنید.';
+    }
+  }, 15000);
+</script>
+</body>
+</html>
