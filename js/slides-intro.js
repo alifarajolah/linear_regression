@@ -27,20 +27,15 @@
     kpi(k, v, o = {}) {
       return `<div class="kpi ${o.big ? 'big' : ''}"><div class="k">${k}</div><div class="v ${o.ac ? 'ac' : ''}" ${o.id ? `id="${o.id}"` : ''} ${o.style ? `style="${o.style}"` : ''}>${v}</div></div>`;
     },
-    idea(e, html) { return `<div class="idea"><span class="e">${e}</span><div>${html}</div></div>`; },
     flow(steps) {
       return `<div class="flow">${steps.map(s => `<div class="st"><span class="e">${s.e}</span>${s.b ? `<b>${s.b}</b>` : ''}${s.t || ''}</div>`).join('<span class="ar">←</span>')}</div>`;
     },
     tiles(items) {
       return `<div class="tiles">${items.map(s => `<div class="tile" ${s.c ? `style="--tc:${s.c}"` : ''}><span class="e">${s.e}</span>${s.b ? `<b>${s.b}</b>` : ''}${s.t ? `<small>${s.t}</small>` : ''}</div>`).join('')}</div>`;
     },
-    hint(html) { return `<div class="hint-line">${html}</div>`; },
-    simple(html) { return `<div class="simple">${html}</div>`; },
-    analogy(ic, html) { return `<div class="analogy"><span class="ic">${ic}</span><div>${html}</div></div>`; },
     more(html, title = 'جزئیات ریاضی (اختیاری)') {
       return `<details class="more"><summary>🔢 ${title}</summary><div class="in">${html}</div></details>`;
     },
-    note(html, type = '', ic = '💡') { return `<div class="note ${type}"><span class="ic">${ic}</span><div>${html}</div></div>`; },
     first: ch => window.SLIDES.findIndex(s => s.ch === ch),
     $: (root, sel) => root.querySelector(sel),
     $$: (root, sel) => [...root.querySelectorAll(sel)],
@@ -66,29 +61,18 @@
   // =====================================================
   SLIDES.push({
     ch: 0,
-    title: 'یادگیری ماشین، این بار سه‌بعدی!',
-    sub: 'ببین، بچرخان، بازی کن!',
+    title: 'چهار روش یادگیری ماشین',
     panel: () => `
-      ${S.idea('🚀', '<b>۴ مسئله</b>، <b>۴ روش</b> — همه زنده و سه‌بعدی.')}
-      <div class="chap-cards">
-        ${[1, 2, 3, 4].map(k => {
-          const c = CHAPTERS[k];
-          const desc = ['', '🏠 قیمت خانه چند است؟', '🍽️ رستوران ضعیف، متوسط یا عالی؟', '🔦 تومور خوش‌خیم یا بدخیم؟', '🎚️ چند درصد احتمال بدخیمی؟'][k];
-          return `<div class="chap-card" style="--cc:${c.color}" data-go="${S.first(k)}">
-            <div class="num">${K.fa(k)}</div>
-            <div><b>${c.short} — ${c.full}</b><span>${desc}</span></div>
-          </div>`;
-        }).join('')}
+      <div class="methods">
+        ${S.method(1, 'linear', '📐📅', '💰', '🏠 قیمت خانه')}
+        ${S.method(2, 'lsq', '🍲🤵', '⭐', '🍽️ رتبه‌ی رستوران')}
+        ${S.method(3, 'fisher', '🎂📏', '🩺', '🔬 نوع تومور')}
+        ${S.method(4, 'logistic', '🎂📏', '٪', '🎚️ احتمال بدخیمی')}
       </div>
-      <h3>🎮 راهنما</h3>
-      ${S.tiles([
-        { e: '🖱️', b: 'کشیدن', t: 'چرخش' },
-        { e: '🔍', b: 'اسکرول', t: 'بزرگ‌نمایی' },
-        { e: '👆', b: 'روی نقطه', t: 'جزئیات' },
-        { e: '⌨️', b: '← →', t: 'اسلاید بعد/قبل' },
-        { e: '🗺️', b: 'T', t: 'نمای بالا' },
-        { e: '🪐', b: 'گوی‌ها', t: 'پرش به فصل' },
-      ])}
+      <div class="keys">
+        <span><kbd>🖱️</kbd>چرخش</span><span><kbd>🔍</kbd>زوم</span><span><kbd>👆</kbd>جزئیات</span>
+        <span><kbd>← →</kbd>اسلاید</span><span><kbd>T</kbd>نمای بالا</span>
+      </div>
     `,
     scene() {
       const g = new THREE.Group();

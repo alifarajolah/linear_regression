@@ -60,7 +60,6 @@
       <div class="s-head">
         <span class="badge">${c.short}${s.ref ? ` <span class="ref">· ${s.ref}</span>` : ''}</span>
         <h2>${s.title}</h2>
-        ${s.sub ? `<p>${s.sub}</p>` : ''}
       </div>
       ${s.panel()}
     </div>`;

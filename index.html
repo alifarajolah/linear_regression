@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 
   <script type="importmap">
   {
@@ -35,7 +35,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="logo">θ</div>
-      <div>یادگیری ماشین به زبان تصویر<small>چهار مثال حل‌شده — سه‌بعدی و تعاملی</small></div>
+      <div>یادگیری ماشین</div>
     </div>
     <nav class="chapters" id="chapters"></nav>
     <div class="tools">
@@ -56,7 +56,7 @@
         <button class="icon-btn" id="viewRotate" title="چرخش خودکار (O)">↻</button>
       </div>
       <div class="legend" id="legend"></div>
-      <div class="hint" id="hint">🖱️ بکشید: چرخش · اسکرول: بزرگ‌نمایی · کلیک‌راست: جابه‌جایی · روی نقطه‌ها بروید تا جزئیات را ببینید</div>
+      <div class="hint" id="hint">🖱️ چرخش · 🔍 زوم · ✋ کلیک‌راست: جابه‌جایی</div>
     </section>
   </main>
 
@@ -80,7 +80,7 @@
   window.__three = { THREE, OrbitControls, CSS2DRenderer, CSS2DObject };
 
   // اسکریپت‌های برنامه به‌صورت معمولی بارگذاری می‌شوند تا با باز کردن مستقیم فایل هم کار کنند
-  const files = ['js/ml.js', 'js/kit.js', 'js/slides-intro.js', 'js/slides-ch1.js', 'js/slides-ch2.js',
+  const files = ['js/ml.js', 'js/kit.js', 'js/slides-intro.js', 'js/viz.js', 'js/slides-ch1.js', 'js/slides-ch2.js',
                  'js/slides-ch3.js', 'js/slides-ch4.js', 'js/main.js'];
   (async () => {
     for (const f of files) {

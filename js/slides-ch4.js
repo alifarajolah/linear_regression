@@ -59,25 +59,21 @@
   // =====================================================
   SLIDES.push({
     ch: 4, ref: 'اسلاید ۳۷ و ۳۸',
-    title: 'جواب به‌صورت احتمال: تابع سیگموید',
-    sub: 'چند درصد احتمال بدخیمی؟',
+    title: 'تابع سیگموید',
     legend: logiLegend,
     panel: () => `
-      ${S.idea('🎚️', 'به‌جای بله/خیر: <b>درصد احتمال</b>. سیگموید مثل دیمرِ چراغ است.')}
-      ${S.tiles([{ e: '🌑', b: 'خیلی منفی', t: '۰٪', c: '#34d399' }, { e: '🌗', b: 'حوالی صفر', t: '۵۰٪', c: '#fbbf24' }, { e: '🌕', b: 'خیلی مثبت', t: '۱۰۰٪', c: '#f472b6' }])}
-      ${S.hint('نشانگر را روی نمودار حرکت دهید')}
+      ${S.flow([{ e: '🧮', b: 'z = θᵀx', t: 'امتیاز' }, { e: S.mini('logistic'), b: 'g(z)', t: 'سیگموید' }, { e: '🎚️', b: '۰ تا ۱', t: 'احتمال' }])}
       <canvas class="chart" id="sgC"></canvas>
-      <div class="kpis">${S.kpi('عدد ورودی', '0', { id: 'sgZ' })}${S.kpi('خروجی (احتمال)', '0.5', { id: 'sgG', ac: true })}</div>
-      <h3>🪙 شروع: ۵۰٪ برای همه</h3>
-      ${S.tiles([{ e: '🔴', b: 'بدخیم‌ها', t: 'بالا (۱)', c: '#f472b6' }, { e: '🟢', b: 'خوش‌خیم‌ها', t: 'پایین (۰)', c: '#34d399' }, { e: '🎯', b: 'هدف', t: 'سطح را خم کن' }])}
+      <div id="sgBar"></div>
+      <div class="kpis">${S.kpi('ورودی z', '0', { id: 'sgZ' })}${S.kpi('خروجی g(z)', '0.5', { id: 'sgG', ac: true })}</div>
+      <h3>شروع با θ = ۰</h3>
+      ${S.probBars(F.y.map(() => 0.5), F.y)}
+      <div class="keys"><span><i style="background:#fb7185"></i>بدخیم (هدف ۱۰۰٪)</span><span><i style="background:#34d399"></i>خوش‌خیم (هدف ۰٪)</span></div>
       ${S.more(`<div class="formula">\\[h_\\theta(x)=g(\\theta^Tx)=\\frac{1}{1+e^{-\\theta^Tx}}\\]</div>
-        <p>تابع هزینه (این بار <b>بیشینه</b> می‌کنیم):</p>
         <div class="formula sm">\\[J(\\theta)=\\sum_{i=1}^{m}y^{(i)}\\log h_\\theta(x^{(i)})+(1-y^{(i)})\\log\\left(1-h_\\theta(x^{(i)})\\right)\\]</div>
         <div class="formula sm">\\(\\theta_j:=\\theta_j+\\alpha\\sum_{i=1}^{m}\\left(y^{(i)}-h_\\theta(x^{(i)})\\right)x_j^{(i)}\\)</div>
-        <p>با θ = ۰ برای همه \\(h=0.5\\) است:</p>
         ${S.tbl(['بیمار', 'y', 'h(x)', 'y·log h', '(1−y)·log(1−h)'], F.age.map((a, i) => [fa(i + 1), fa(F.y[i]), '۰٫۵', F.y[i] ? '−۰٫۶۹۳' : '', F.y[i] ? '' : '−۰٫۶۹۳']),
-          { foot: [{ t: 'J = ۸ × (−۰٫۶۹۳)', span: 3 }, { t: '≈ −۵٫۵۵', span: 2 }] })}
-        <p style="font-size:.9em">J همیشه منفی است و بهترین مقدار ممکنش صفر است.</p>`)}
+          { foot: [{ t: 'J = ۸ × (−۰٫۶۹۳)', span: 3 }, { t: '≈ −۵٫۵۵', span: 2 }] })}`, 'فرمول‌ها و J اولیه')}
     `,
     scene() {
       const rig = logiRig();
@@ -97,6 +93,7 @@
             ch.text(zc < 0 ? 'به سمت ۰ ← خوش‌خیم' : zc > 0 ? 'به سمت ۱ ← بدخیم' : 'مرز: ۰٫۵', zc, 0.9, '#cbd5e1');
             S.$(p, '#sgZ').textContent = zc.toFixed(2);
             S.$(p, '#sgG').textContent = L.sig(zc).toFixed(4);
+            S.$(p, '#sgBar').innerHTML = S.gauge(L.sig(zc));
           };
           const move = e => { const r = cv.getBoundingClientRect(); zc = Math.max(-8, Math.min(8, ch.invX(e.clientX - r.left))); draw(); };
           cv.addEventListener('pointermove', move);
@@ -113,25 +110,24 @@
   // =====================================================
   SLIDES.push({
     ch: 4, ref: 'اسلاید ۳۹',
-    title: 'صفحه‌ی S شکل را خودتان بسازید',
-    sub: 'سه پیچ، یک سطح',
+    title: 'تنظیم پارامترهای θ',
     legend: logiLegend,
     panel: () => `
-      ${S.idea('🔧', 'با سه پیچ سطح را <b>کج و تیز</b> کنید: روی صورتی‌ها بالا، روی سبزها پایین.')}
-      ${S.tiles([{ e: '⬜', b: 'خط سفید', t: 'فاصله تا جواب' }, { e: '🟨', b: 'خط زرد', t: 'تشخیص اشتباه', c: '#fbbf24' }])}
-      ${S.slider('lgT0', 'θ₀ (بالا/پایین)', -200, 50, 0.05, 0)}
-      ${S.slider('lgT1', 'θ₁ (وزن سن)', -1, 3, 0.01, 0)}
-      ${S.slider('lgT2', 'θ₂ (وزن اندازه)', -1, 4, 0.01, 0)}
+      <h3>احتمال بدخیمی هر بیمار</h3>
+      <div id="lgBars"></div>
+      <div class="keys"><span><i style="background:#fb7185"></i>بدخیم</span><span><i style="background:#34d399"></i>خوش‌خیم</span><span>○ هدف</span></div>
+      ${S.slider('lgT0', 'θ₀ ↕️', -200, 50, 0.05, 0)}
+      ${S.slider('lgT1', 'θ₁ 🎂', -1, 3, 0.01, 0)}
+      ${S.slider('lgT2', 'θ₂ 📏', -1, 4, 0.01, 0)}
       <div class="controls">
-        <button class="btn" id="lgZero">↺ شروع (همه صفر)</button>
-        <button class="btn" id="lgSoft">نیمه‌راه (ملایم)</button>
-        <button class="btn primary" id="lgSol">⭐ جواب نهایی اسلاید</button>
+        <button class="btn" id="lgZero">↺ صفر</button>
+        <button class="btn" id="lgSoft">نیمه‌راه</button>
+        <button class="btn primary" id="lgSol">⭐ جواب نهایی</button>
       </div>
-      <div class="kpis">${S.kpi('امتیاز مدل J (هرچه به ۰ نزدیک‌تر، بهتر)', '', { id: 'lgJ', ac: true, big: true })}${S.kpi('تشخیص درست', '', { id: 'lgAcc', big: true })}</div>
-      ${S.hint('سطح نهایی مثل یک <b>پله</b> است: گروه‌ها با یک خط جدا می‌شوند، پس مدل قاطع می‌شود.')}
+      <div class="kpis">${S.kpi('J (بهترین = ۰)', '', { id: 'lgJ', ac: true, big: true })}${S.kpi('تشخیص درست', '', { id: 'lgAcc', big: true })}</div>
       ${S.more(`<div id="lgTbl"></div>
         <div class="formula sm">\\(\\theta_0=-136.95,\\quad\\theta_1=1.1,\\quad\\theta_2=2.2\\)</div>
-        <p style="font-size:.92em">در برنامه‌ی تمرین، \\(-J\\) با تابع آماده‌ی <span class="m">fminunc</span> کمینه شده است — که همان بیشینه کردن \\(J\\) است.</p>`, 'جدول احتمال هر بیمار و جواب اسلاید ۳۹ (اختیاری)')}
+        <p style="font-size:.92em">در تمرین، \\(-J\\) با تابع <span class="m">fminunc</span> کمینه شده است.</p>`, 'جدول احتمال و جواب اسلاید ۳۹')}
     `,
     scene() {
       const rig = logiRig();
@@ -144,6 +140,7 @@
           if (!fromSlider) S.$(P, '#' + id).value = st.th[k];
           S.$(P, '#' + id + '-o').textContent = st.th[k].toFixed(k ? 2 : 2);
         });
+        S.$(P, '#lgBars').innerHTML = S.probBars(F.age.map((a, i) => L.h(st.th, a, F.size[i])), F.y);
         const J = L.J(st.th);
         S.$(P, '#lgJ').innerHTML = `<span dir="ltr">${J.toFixed(3)}</span>`;
         const hs = F.age.map((a, i) => L.h(st.th, a, F.size[i]));
@@ -182,28 +179,25 @@
   // =====================================================
   SLIDES.push({
     ch: 4, ref: 'اسلاید ۴۰ و ۴۱',
-    title: 'مرز جداساز و تشخیص بیمار جدید',
-    sub: 'مرز = ۵۰-۵۰',
+    title: 'مرز تصمیم و بیمار جدید',
     legend: [...classLegend, { c: '#f472b6', t: 'مرز لجستیک θᵀx = 0', line: true }, { c: '#a78bfa', t: 'مرز فیشر (برای مقایسه)', line: true }, { c: C.amber, t: 'بیمار جدید' }],
     panel: () => `
-      ${S.idea('⚖️', 'مرز = جایی که مدل می‌گوید <b>۵۰-۵۰</b>.')}
-      ${S.tiles([{ e: '🟢', b: 'کف سبز', t: 'احتمال کم', c: '#34d399' }, { e: '🔴', b: 'کف صورتی', t: 'احتمال زیاد', c: '#f472b6' }])}
-      ${S.flow([{ e: '🧑', b: '۵۰ ساله', t: 'تومور ۳۰' }, { e: '📍', t: 'عمق ناحیه‌ی سبز' }, { e: '🟢', b: '≈ ۰٪' }])}
-      <div class="kpis">${S.kpi('احتمال بدخیم بودن', '≈ ۰٪', { big: true })}${S.kpi('نتیجه', 'خوش‌خیم ✓', { big: true, style: 'color:var(--green)' })}</div>
-      ${S.more(`<div class="formula sm">\\(\\theta^Tx=0\\;\\Rightarrow\\;x_2=\\dfrac{136.95-1.1x_1}{2.2}\\)</div>
-        <div class="formula sm">\\(\\theta^Tx=-136.95+1.1(50)+2.2(30)=-15.95\\)</div>
-        <div class="formula sm">\\(h(x)=\\dfrac{1}{1+e^{15.95}}\\approx 1.2\\times10^{-7}\\approx 0\\)</div>`)}
+      ${S.eq([{ v: '−۱۳۶٫۹۵', l: 'θ₀', c: '#94a3b8' }, '+', { v: '۱٫۱×۵۰', l: '🎂 سن', c: '#fbbf24' }, '+', { v: '۲٫۲×۳۰', l: '📏 تومور', c: '#a78bfa' }, '=', { v: '−۱۵٫۹۵', l: 'z', c: '#34d399' }])}
+      ${S.gauge(0, 'احتمال بدخیمی ≈ ۰٪')}
+      <div class="kpis">${S.kpi('نتیجه', 'خوش‌خیم ✓', { big: true, style: 'color:var(--green)' })}</div>
+      ${S.flow([{ e: '🟢', t: 'z < 0 : خوش‌خیم' }, { e: '➖', b: 'z = 0', t: 'مرز ۵۰٪' }, { e: '🔴', t: 'z > 0 : بدخیم' }])}
       <div class="controls">
         <button class="btn on" id="lbFisher">مرز فیشر</button>
         <button class="btn" id="lbSurf">سطح احتمال</button>
       </div>
-      <h3>مقایسه‌ی دو روش</h3>
+      <h3>فیشر در برابر لجستیک</h3>
       ${S.tbl(['', 'فیشر', 'لجستیک'], [
-        ['خروجی', 'یک امتیاز + یک مرز', 'درصد احتمال'],
+        ['خروجی', '🔢 امتیاز + مرز', '🎚️ احتمال'],
         ['بیمار جدید', pill(0), pill(0)],
         ['خطا روی آموزش', 'بیمار ۲', 'بیمار ۲'],
       ], { hl: false })}
-      ${S.note('دو روش متفاوت ← مرزهای <b>تقریباً موازی</b> ← جواب یکسان.', 'ok', '🤝')}
+      ${S.more(`<div class="formula sm">\\(\\theta^Tx=0\\;\\Rightarrow\\;x_2=\\dfrac{136.95-1.1x_1}{2.2}\\)</div>
+        <div class="formula sm">\\(h(x)=\\dfrac{1}{1+e^{15.95}}\\approx 1.2\\times10^{-7}\\)</div>`)}
     `,
     scene() {
       const rig = logiRig({ floorOpacity: 0.5 });
@@ -256,26 +250,15 @@
   // =====================================================
   SLIDES.push({
     ch: 4, ref: 'جمع‌بندی',
-    title: 'چهار روش در یک نگاه',
-    sub: 'یک ایده: یادگیری از مثال‌ها',
+    title: 'مقایسه‌ی چهار روش',
     panel: () => `
-      ${S.tbl(['روش', 'مسئله', 'جواب نمونه‌ی جدید'], [
-        [`<b style="color:${CHAPTERS[1].color}">رگرسیون خطی</b>`, '🏠 قیمت خانه', '≈ ۴۵۶ میلیون'],
-        [`<b style="color:${CHAPTERS[2].color}">کمترین مربعات</b>`, '🍽️ رتبه‌ی رستوران', 'ضعیف'],
-        [`<b style="color:${CHAPTERS[3].color}">فیشر</b>`, '🔦 نوع تومور', 'خوش‌خیم'],
-        [`<b style="color:${CHAPTERS[4].color}">لجستیک</b>`, '🎚️ احتمال بدخیمی', '≈ ۰٪ ← خوش‌خیم'],
-      ], { hl: false })}
-      <h3>آنچه یاد گرفتیم</h3>
-      ${S.tiles([
-        { e: '🔧', b: 'تنظیم پیچ‌ها', t: 'کمترین اشتباه' },
-        { e: '⚖️', b: 'هم‌مقیاس کن', t: 'قبل از شروع' },
-        { e: '👣', b: 'اندازه‌ی قدم', t: 'نه کم، نه زیاد' },
-        { e: '🗳️', b: 'چند دسته', t: 'بیشترین امتیاز' },
-        { e: '🔦', b: 'فیشر', t: 'بهترین جهت' },
-        { e: '🎚️', b: 'لجستیک', t: 'درصد احتمال' },
-        { e: '📚', b: 'بیش‌برازش', t: 'حفظ ≠ یادگیری', c: '#fb7185' },
-      ])}
-      <div class="controls"><button class="btn primary" data-go="0">⟲ برگشت به شروع</button></div>
+      <div class="methods">
+        ${S.method(1, 'linear', '📐📅', 'عدد', '۴۵۶ میلیون')}
+        ${S.method(2, 'lsq', '🍲🤵', '۳ کلاس', 'ضعیف')}
+        ${S.method(3, 'fisher', '🎂📏', '۲ کلاس', 'خوش‌خیم')}
+        ${S.method(4, 'logistic', '🎂📏', 'احتمال', '≈ ۰٪')}
+      </div>
+      <div class="controls"><button class="btn primary" data-go="0">⟲ شروع</button></div>
     `,
     scene() {
       const g = new THREE.Group();

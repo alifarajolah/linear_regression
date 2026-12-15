@@ -29,18 +29,16 @@
   // =====================================================
   SLIDES.push({
     ch: 2, ref: 'اسلاید ۲۱ و ۲۲',
-    title: 'رستوران‌ها را رتبه‌بندی کنیم',
-    sub: 'ضعیف، متوسط یا عالی؟',
+    title: 'مسئله: رتبه‌بندی رستوران',
     legend: classLegend,
     panel: () => `
-      ${S.idea('🍽️', 'این بار جواب یک <b>دسته</b> است، نه یک عدد.')}
-      ${S.flow([{ e: '🍲', b: 'غذا', t: '۰ تا ۱' }, { e: '🤵', b: 'سرویس', t: '۰ تا ۱' }, { e: '🤖', b: 'مدل' }, { e: '🏷️', b: 'رتبه' }])}
-      ${S.tiles([{ e: '👎', b: 'ضعیف', t: 'رتبه ۱', c: CH[0] }, { e: '👌', b: 'متوسط', t: 'رتبه ۲', c: CH[1] }, { e: '⭐', b: 'عالی', t: 'رتبه ۳', c: CH[2] }])}
+      ${S.flow([{ e: '🍲', b: 'x₁', t: 'غذا' }, { e: '🤵', b: 'x₂', t: 'سرویس' }, { e: S.mini('lsq'), t: 'مدل' }, { e: '🏷️', b: 'y', t: 'رتبه' }])}
+      ${S.tiles([{ e: '⭐', b: 'ضعیف', t: '۱', c: CH[0] }, { e: '⭐⭐', b: 'متوسط', t: '۲', c: CH[1] }, { e: '⭐⭐⭐', b: 'عالی', t: '۳', c: CH[2] }])}
+      ${S.scatter({ pts: R.x1.map((a, i) => [a, R.x2[i], CH[R.y[i] - 1]]), xmax: 1, ymax: 1, xl: 'کیفیت غذا x₁', yl: 'سرویس x₂' })}
       ${S.tbl(['رستوران', 'کیفیت غذا', 'کیفیت سرویس', 'رتبه'],
         R.x1.map((a, i) => [fa(i + 1), fa(a, 1), fa(R.x2[i], 1), pill(R.y[i])]),
         { rowAttr: i => (i === 2 ? 'class="flag"' : '') })}
-      ${S.hint('ارتفاع ستون = رتبه. عالی‌ها گوشه‌ی «هر دو بالا» هستند.')}
-      ${S.more('در جدول اسلاید ۲۱ ردیف سوم (۰٫۹، ۰٫۲، رتبه ۲) نوشته شده، اما نمودار اسلاید ۲۲ و ماتریس‌های اسلاید ۲۴ و همه‌ی جواب‌ها با <b>(۰٫۹، ۰٫۵، رتبه ۳)</b> حساب شده‌اند. ما هم برای اینکه عددها با جواب‌های اسلاید بخوانند همین را به کار می‌بریم (ردیف زرد).', 'چرا ردیف سوم زرد است؟')}
+      ${S.more('در جدول اسلاید ۲۱ ردیف سوم (۰٫۹، ۰٫۲، رتبه ۲) نوشته شده، اما نمودار اسلاید ۲۲ و ماتریس‌ها با <b>(۰٫۹، ۰٫۵، رتبه ۳)</b> حساب شده‌اند؛ همین مقدار به کار رفته است.', 'ردیف زرد')}
     `,
     scene() {
       const g = new THREE.Group();
@@ -81,27 +79,32 @@
   // =====================================================
   SLIDES.push({
     ch: 2, ref: 'اسلاید ۲۳ تا ۲۵',
-    title: 'سه دسته = سه مدل کوچک',
-    sub: 'برای هر دسته یک تخته.',
+    title: 'کدگذاری یک‌داغ و حل ماتریسی',
     legend: [{ c: C.slate, t: 'x₀ = ۱ (ستون ثابت)' }, { c: C.blue, t: 'x₁ کیفیت غذا' }, { c: C.violet, t: 'x₂ کیفیت سرویس' }, ...classLegend],
-    panel: () => `
-      ${S.idea('🧩', 'به‌جای یک مدل، <b>سه مدل کوچک</b>؛ هر کدام یک سؤال بله/خیر.')}
-      ${S.tiles([{ e: '👎', b: 'ضعیف است؟', c: CH[0] }, { e: '👌', b: 'متوسط است؟', c: CH[1] }, { e: '⭐', b: 'عالی است؟', c: CH[2] }])}
-      <h3>🏷️ جواب درست: یک‌داغ</h3>
-      ${S.flow([{ e: '⭐', b: 'عالی' }, { e: '🔢', b: '(۰، ۰، ۱)' }])}
-      <h3>🧱 سه جدول سه‌بعدی</h3>
-      ${S.tiles([{ e: '📋', b: 'X', t: 'نمره‌ها', c: '#93c5fd' }, { e: '✅', b: 'Y', t: 'جواب‌های درست', c: '#fde68a' }, { e: '🔧', b: 'θ', t: 'نتیجه‌ی یادگیری', c: '#f9a8d4' }])}
-      <div class="controls">
-        <button class="btn" data-f="x">نگاه به X</button><button class="btn" data-f="y">نگاه به Y</button><button class="btn" data-f="t">نگاه به θ</button><button class="btn primary" data-f="all">همه</button>
+    panel: () => {
+      const off = 'rgba(148,163,184,.12)';
+      const tint = (c, v) => `color-mix(in srgb, ${c} ${Math.round(18 + Math.min(1, Math.abs(v)) * 72)}%, transparent)`;
+      return `
+      <h3>یک‌داغ</h3>
+      <div class="onehot">${[0, 1, 2].map(k => `<span class="pill" style="color:${CH[k]}">${'⭐'.repeat(k + 1)}</span><em>←</em>
+        ${S.grid([[0, 1, 2].map(j => (j === k ? 1 : 0))], v => (v ? CH[k] : off), { fmt: v => fa(v) })}`).join('')}</div>
+      <h3>یادگیری در یک مرحله</h3>
+      <div class="mxrow">
+        ${S.grid(R.theta, (v, i, j) => tint(CH[j], v), { name: 'θ', data: 't' })}
+        <span class="op">=</span><span class="op">(XᵀX)⁻¹Xᵀ</span>
       </div>
-      ${S.note('بدون تکرار: یک <b>فرمول آماده</b>، یک‌جا جواب می‌دهد.', 'ok', '⚡')}
+      <div class="mxrow">
+        ${S.grid(R.X, (v, i, j) => tint(['#94a3b8', '#60a5fa', '#a78bfa'][j], v), { name: 'X · نمره‌ها', data: 'x' })}
+        ${S.grid(R.Y, (v, i, j) => (v ? CH[j] : off), { name: 'Y · برچسب‌ها', data: 'y' })}
+      </div>
+      <div class="controls"><button class="btn primary" data-f="all">نمای کلی</button></div>
       ${S.more(`<div class="formula">\\[h^{(k)}(x)=\\theta_{k0}+\\theta_{k1}x_1+\\theta_{k2}x_2,\\qquad k=1,2,3\\]</div>
         <div class="formula sm">\\(X=${bm(R.X, 1)}\\quad Y=${bm(R.Y, 0)}\\)</div>
         <div class="formula">\\[\\theta=(X^TX)^{-1}X^TY\\]</div>
         <div class="formula sm">\\(X^TX=${bm(R.XtX, 2)}\\)</div>
-        <div class="formula sm">\\(\\theta=${bm(R.theta, 2)}\\)</div>
-        <p style="font-size:.9em">ستون k ام θ ضرایب مدل کلاس k است؛ مثلاً ستون اول: \\(h^{(1)}=1.37-1.14x_1-0.76x_2\\). عددها با اسلاید ۲۵ یکی هستند.</p>`)}
-    `,
+        <div class="formula sm">\\(\\theta=${bm(R.theta, 2)}\\)</div>`, 'ماتریس‌ها با عدد')}
+    `;
+    },
     scene() {
       const g = new THREE.Group();
       const pitch = 0.56, w = 0.44;
@@ -156,30 +159,25 @@
   // =====================================================
   SLIDES.push({
     ch: 2, ref: 'اسلاید ۲۶ و ۲۷',
-    title: 'سه صفحه، یک رأی‌گیری',
-    sub: 'تخته‌ی بالاتر برنده است.',
+    title: 'انتخاب کلاس: بیشترین امتیاز',
     legend: [...classLegend, { c: '#ffffff', t: 'رستوران جدید (قابل جابه‌جایی)' }],
     panel: () => `
-      ${S.idea('🗳️', 'سه تخته = سه داور. <b>بالاترین تخته برنده است!</b>')}
-      ${S.hint('رنگ کف = قلمرو هر دسته')}
-      <h3>🎮 رستوران را جابه‌جا کنید</h3>
-      ${S.slider('rsA', 'کیفیت غذا', 0, 1, 0.01, R.test.x1)}
-      ${S.slider('rsB', 'کیفیت سرویس', 0, 1, 0.01, R.test.x2)}
+      ${S.flow([{ e: '🏪', t: 'x' }, { e: '▱▱▱', t: 'سه صفحه' }, { e: '🏆', b: 'max', t: 'امتیاز' }, { e: '🏷️', t: 'کلاس' }])}
+      ${S.slider('rsA', '🍲 غذا', 0, 1, 0.01, R.test.x1)}
+      ${S.slider('rsB', '🤵 سرویس', 0, 1, 0.01, R.test.x2)}
       <div id="rsBars"></div>
-      <div class="kpis">${S.kpi('نتیجه', '', { id: 'rsWin', big: true })}</div>
+      <div class="kpis">${S.kpi('کلاس', '', { id: 'rsWin', big: true })}</div>
       <div class="controls">
-        <button class="btn" id="rsReset">↺ نمونه‌ی اسلاید (۰٫۳ ، ۰٫۵)</button>
+        <button class="btn" id="rsReset">↺ نمونه (۰٫۳ ، ۰٫۵)</button>
         <button class="btn on" data-pl="0" style="--accent:${CH[0]}">صفحه‌ی ۱</button>
         <button class="btn on" data-pl="1" style="--accent:${CH[1]}">صفحه‌ی ۲</button>
         <button class="btn on" data-pl="2" style="--accent:${CH[2]}">صفحه‌ی ۳</button>
       </div>
-      ${S.note('نمونه‌ی اسلاید (۰٫۳ ، ۰٫۵) ← برنده: <b>ضعیف</b>', 'ok', '✅')}
-      ${S.hint('دکمه‌ی ⊤ = نمای نقشه')}
       ${S.more(`<div class="formula sm">\\(h^{(1)}=1.37-1.14x_1-0.76x_2\\)</div>
         <div class="formula sm">\\(h^{(2)}=-0.01-0.41x_1+0.74x_2\\)</div>
         <div class="formula sm">\\(h^{(3)}=-0.36+1.55x_1+0.02x_2\\)</div>
         <div class="formula">\\[\\text{class}(x)=\\arg\\max_k\\; h^{(k)}(x)\\]</div>
-        <p style="font-size:.9em">در اسلاید ۲۶ مقدار سوم ۰٫۱۶ نوشته شده که اشتباه کوچک محاسباتی است (\\(-0.36+1.55\\times0.3+0.02\\times0.5\\approx0.115\\))؛ نتیجه تغییری نمی‌کند.</p>`)}
+        <p style="font-size:.9em">مقدار سوم در اسلاید ۲۶ برابر ۰٫۱۶ نوشته شده؛ مقدار درست ۰٫۱۱۵ است و نتیجه تغییر نمی‌کند.</p>`)}
     `,
     scene() {
       const g = new THREE.Group();
@@ -271,28 +269,18 @@
   // =====================================================
   SLIDES.push({
     ch: 2, ref: 'اسلاید ۲۸',
-    title: 'چقدر خطا کردیم؟',
-    sub: 'میله‌های کوتاه یعنی مدل خوب کار کرده.',
+    title: 'خطای مدل',
     legend: [...classLegend, { c: '#ffffff', t: 'میله‌ها: خطای هر صفحه برای هر رستوران' }],
     panel: () => {
-      const heat = v => {
-        const a = Math.min(1, Math.abs(v) / 0.7);
-        return `background:${v < 0 ? `rgba(96,165,250,${a * 0.45})` : `rgba(248,113,113,${a * 0.45})`}`;
-      };
+      const ok = R.pred.filter((p, i) => p === R.y[i]).length;
       return `
-      ${S.idea('📏', 'هر میله = فاصله‌ی جواب مدل از جواب درست.')}
-      ${S.tiles([{ e: '✅', b: 'میله‌ی کوتاه', t: 'جواب خوب', c: '#34d399' }, { e: '⚠️', b: 'میله‌ی بلند', t: 'اشتباه بزرگ', c: '#fb7185' }])}
-      <div class="kpis">${S.kpi('درست روی داده‌ها', `${fa(R.pred.filter((p, i) => p === R.y[i]).length)} از ${fa(R.m)}`, { big: true, ac: true })}${S.kpi('میزان خطای کل E', R.E.toFixed(2), { big: true })}</div>
-      ${S.flow([{ e: '🏪', b: 'رستوران ۲' }, { e: '👌', t: 'واقعی: متوسط' }, { e: '❌', t: 'مدل: عالی' }])}
-      ${S.hint('مدل ساده بی‌نقص نیست ← روش‌های بعدی')}
+      ${S.people(R.pred.map((p, i) => ({ t: fa(i + 1), c: CH[R.y[i] - 1], bad: p !== R.y[i], mark: p === R.y[i] ? '✓' : '✗' })))}
+      <div class="kpis">${S.kpi('درست', `${fa(ok)} از ${fa(R.m)}`, { big: true, ac: true })}${S.kpi('خطای کل E', R.E.toFixed(2), { big: true })}</div>
+      ${S.eq([{ v: 'خروجی مدل', l: 'Xθ', c: '#22d3ee' }, '−', { v: 'برچسب', l: 'Y', c: '#fbbf24' }, '=', { v: 'خطا', l: 'هر خانه‌ی جدول', c: '#fb7185' }])}
+      <div class="mxrow">${S.grid(R.resid, v => `rgba(${v < 0 ? '96,165,250' : '248,113,113'},${0.1 + Math.min(1, Math.abs(v) / 0.7) * 0.75})`, { fmt: v => v.toFixed(2), name: 'Xθ − Y' })}</div>
+      <div class="keys"><span><i style="background:#f87171"></i>مثبت</span><span><i style="background:#60a5fa"></i>منفی</span></div>
       ${S.more(`<div class="formula">\\[E_D(\\theta)=\\tfrac12\\,\\mathrm{Tr}\\left\\{(X\\theta-Y)^T(X\\theta-Y)\\right\\}\\]</div>
-      <p>ماتریس \\(X\\theta-Y\\) (قرمز = مثبت، آبی = منفی):</p>
-      <div class="tbl-wrap"><table class="tbl">
-        <thead><tr><th>رستوران</th><th style="color:${CH[0]}">کلاس ۱</th><th style="color:${CH[1]}">کلاس ۲</th><th style="color:${CH[2]}">کلاس ۳</th><th>پیش‌بینی</th></tr></thead>
-        <tbody>${R.resid.map((r, i) => `<tr data-hl="${i}"><td>${fa(i + 1)} ${R.pred[i] !== R.y[i] ? '❌' : ''}</td>${r.map(v => `<td class="ltr" style="${heat(v)}">${v.toFixed(3)}</td>`).join('')}<td>${pill(R.pred[i])}</td></tr>`).join('')}</tbody>
-      </table></div>
-      <p>اثر (Trace) یعنی جمع قطر اصلی \\((X\\theta-Y)^T(X\\theta-Y)\\):</p>
-      <div class="formula sm">\\(E=\\tfrac12\\,(${R.RtR[0][0].toFixed(3)}+${R.RtR[1][1].toFixed(3)}+${R.RtR[2][2].toFixed(3)})\\approx ${R.E.toFixed(2)}\\)</div>`, 'جدول خطاها و فرمول هزینه (اختیاری)')}
+        <div class="formula sm">\\(E=\\tfrac12\\,(${R.RtR[0][0].toFixed(3)}+${R.RtR[1][1].toFixed(3)}+${R.RtR[2][2].toFixed(3)})\\approx ${R.E.toFixed(2)}\\)</div>`, 'فرمول هزینه')}
     `;
     },
     scene() {
@@ -322,7 +310,7 @@
         if (R.pred[i] !== R.y[i]) {
           const ring = new THREE.Mesh(K.RING, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
           ring.rotation.x = -Math.PI / 2; ring.position.y = 0.03; ring.scale.setScalar(0.5); pg.add(ring);
-          pg.add(K.label('پیش‌بینی اشتباه!', 'big', [0, 2.35, 0], { color: '#f87171' }));
+          pg.add(K.label('پیش‌بینی اشتباه', 'big', [0, 2.35, 0], { color: '#f87171' }));
           pg.userData.ring = ring;
         }
         groups.push(pg);

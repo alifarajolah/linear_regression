@@ -99,16 +99,17 @@
   // =====================================================
   SLIDES.push({
     ch: 3, ref: 'اسلاید ۳۰',
-    title: 'تومور: خوش‌خیم یا بدخیم؟',
-    sub: '۸ بیمار، ۲ ویژگی، ۱ مرز.',
+    title: 'مسئله: تومور خوش‌خیم یا بدخیم',
     legend: classLegend,
     panel: () => `
-      ${S.idea('✂️', 'یک <b>خط مرزی</b> بکشیم که دو گروه را جدا کند.')}
-      ${S.flow([{ e: '🎂', b: 'سن' }, { e: '📏', b: 'اندازه‌ی تومور' }, { e: '🩺', b: 'تشخیص' }])}
-      ${S.tiles([{ e: '🟢', b: 'خوش‌خیم', t: fa(F.y.filter(v => !v).length) + ' بیمار', c: '#34d399' }, { e: '🔴', b: 'بدخیم', t: fa(F.y.filter(v => v).length) + ' بیمار', c: '#f472b6' }])}
+      ${S.flow([{ e: '🎂', b: 'x₁', t: 'سن' }, { e: '📏', b: 'x₂', t: 'اندازه' }, { e: S.mini('fisher'), t: 'مدل' }, { e: '🩺', b: 'y', t: 'تشخیص' }])}
+      ${S.people(F.y.map((v, i) => ({ t: fa(i + 1), c: CH[v] })))}
+      <div class="keys"><span><i style="background:#34d399"></i>خوش‌خیم (۰)</span><span><i style="background:#fb7185"></i>بدخیم (۱)</span></div>
+      ${S.scatter({ pts: F.age.map((a, i) => [a, F.size[i], CH[F.y[i]]]), xmax: 100, ymax: 80, xl: 'سن x₁', yl: 'اندازه x₂ (mm)' })}
+      <h3>ایده‌ی فیشر</h3>
+      ${S.flow([{ e: '⚫', t: 'نقطه‌ها' }, { e: S.mini('fisher'), t: 'تصویر روی یک خط' }, { e: '↔️', t: 'دو گروه جدا' }])}
       ${S.tbl(['بیمار', 'سن', 'تومور (mm)', 'وضعیت'], F.age.map((a, i) => [fa(i + 1), fa(a), fa(F.size[i]), pill(F.y[i])]))}
-      ${S.analogy('🔦', '<b>ایده‌ی فیشر:</b> سایه‌ی نقطه‌ها را روی یک خط بینداز؛ خط را بچرخان تا سایه‌ها <b>جدا</b> شوند.')}
-      ${S.hint('داده‌ها آموزشی‌اند، نه پزشکی.')}
+      <p class="foot">داده‌ها آموزشی‌اند، نه پزشکی.</p>
     `,
     scene() {
       const g = new THREE.Group();
@@ -131,27 +132,19 @@
   };
   SLIDES.push({
     ch: 3, ref: 'اسلاید ۳۱ تا ۳۴',
-    title: 'مرکز و پراکندگی هر گروه',
-    sub: 'مرکزها دور، گروه‌ها جمع‌وجور.',
+    title: 'میانگین و پراکندگی کلاس‌ها',
     legend: [...classLegend, { c: C.amber, t: 'میانگین هر دسته (m₁ ، m₂)' }, { c: '#ffffff', t: 'بردار m₂ − m₁', line: true }],
     panel: () => `
-      ${S.idea('🎯', 'مرکزها <b>دور از هم</b> + هر گروه <b>جمع‌وجور</b>.')}
-      ${S.tiles([{ e: '🔶', b: 'مرکز گروه', t: 'لوزی زرد', c: '#fbbf24' }, { e: '🫧', b: 'پخش بودن', t: 'بیضی رنگی', c: '#a78bfa' }, { e: '➡️', b: 'فلش سفید', t: 'فاصله‌ی مرکزها' }])}
-      <div class="kpis">${S.kpi('مرکز خوش‌خیم‌ها', `سن ${fa(F.m1[0])} ، تومور ${fa(F.m1[1], 1)}`, { style: 'color:var(--green)' })}${S.kpi('مرکز بدخیم‌ها', `سن ${fa(F.m2[0], 1)} ، تومور ${fa(F.m2[1])}`, { style: 'color:var(--rose)' })}</div>
-      ${S.hint('بدخیم‌ها: کمی مسن‌تر، تومور خیلی بزرگ‌تر')}
+      ${S.fisherSketch()}
+      ${S.eq([{ v: 'J', c: '#f472b6' }, '=', { v: '↔️ فاصله‌ی مرکزها', l: 'S_B · بزرگ', c: '#34d399' }, '÷', { v: '🫧 پراکندگی', l: 'S_W · کوچک', c: '#fbbf24' }])}
+      <div class="kpis">${S.kpi('مرکز خوش‌خیم‌ها', `🎂 ${fa(F.m1[0])} · 📏 ${fa(F.m1[1], 1)}`, { style: 'color:var(--green)' })}${S.kpi('مرکز بدخیم‌ها', `🎂 ${fa(F.m2[0], 1)} · 📏 ${fa(F.m2[1])}`, { style: 'color:var(--rose)' })}</div>
       ${S.more(`<div class="formula">\\[J(\\theta)=\\frac{\\theta^TS_B\\,\\theta}{\\theta^TS_W\\,\\theta}\\qquad \\theta\\;\\propto\\;S_W^{-1}(m_2-m_1)\\]</div>
-      <p>صورت کسر = فاصله‌ی میانگین‌ها (می‌خواهیم <b>بزرگ</b> باشد) — مخرج = پراکندگی درون دسته‌ها (می‌خواهیم <b>کوچک</b> باشد).</p>
-      <h3>۱) میانگین هر دسته</h3>
       <div class="formula sm">\\(m_1=\\tfrac14[(15,20)+(65,30)+(44,35)+(36,25)]=(${n(F.m1[0])},\\,${n(F.m1[1])})\\)</div>
       <div class="formula sm">\\(m_2=\\tfrac14[(30,50)+(90,20)+(20,70)+(50,40)]=(${n(F.m2[0])},\\,${n(F.m2[1])})\\)</div>
-      <h3>۲) پراکندگی درون‌کلاسی \\(S_W\\)</h3>
       <div class="formula sm">\\(S_W=\\sum_{i\\in C_1}(x_i-m_1)(x_i-m_1)^T+\\sum_{i\\in C_2}(x_i-m_2)(x_i-m_2)^T\\)</div>
-      <p style="font-size:.9em">جمله‌های دسته‌ی اول (هر بیمار یک ماتریس ۲×۲):</p>
       ${S.tbl(['بیمار', 'x − m₁', '(x − m₁)(x − m₁)ᵀ'], F.idx0.map(i => { const o = outer(i); return [fa(i + 1), `<span class="m">(${n(o.d[0])}, ${n(o.d[1])})</span>`, `<span class="m">[${n(o.M[0][0])}, ${n(o.M[0][1])}; ${n(o.M[1][0])}, ${n(o.M[1][1])}]</span>`]; }), { hl: false })}
       <div class="formula sm">\\(\\textstyle\\sum_{C_1}=${bm(F.S1, 1)}\\quad \\sum_{C_2}=${bm(F.S2, 1)}\\)</div>
-      <div class="formula">\\(S_W=${bm(F.Sw, 0)}\\)</div>
-      <p style="font-size:.9em">\\(S_W\\) در واقع همان بیضی‌های صحنه را به زبان عدد خلاصه می‌کند.</p>`, 'محاسبه‌ی میانگین‌ها و ماتریس پراکندگی (اختیاری)')}
-      ${S.hint('خط‌چین کوتاه‌تر = گروه جمع‌وجورتر')}
+      <div class="formula">\\(S_W=${bm(F.Sw, 0)}\\)</div>`, 'محاسبه‌ی میانگین‌ها و S_W')}
     `,
     scene() {
       const g = new THREE.Group();
@@ -183,26 +176,26 @@
   // =====================================================
   SLIDES.push({
     ch: 3, ref: 'اسلاید ۳۴',
-    title: 'بهترین جهت را پیدا کن!',
-    sub: 'خط را بچرخانید.',
+    title: 'جهت بهینه‌ی تصویر',
     legend: [...classLegend, { c: '#ffffff', t: 'خط تصویر θ', line: true }, { c: '#cbd5e1', t: 'سایه‌ی هر بیمار روی خط', line: true }],
     panel: () => `
-      ${S.idea('🔄', 'خط را <b>بچرخانید</b> تا سایه‌های سبز و صورتی جدا شوند.')}
       ${S.slider('fsAng', 'زاویه‌ی خط', 0, 180, 0.5, 0)}
       <div class="controls">
-        <button class="btn primary" id="fsOpt">⭐ جهت بهینه‌ی فیشر</button>
+        <button class="btn primary" id="fsOpt">⭐ بهینه‌ی فیشر</button>
         <button class="btn" data-a="0">فقط سن (۰°)</button>
         <button class="btn" data-a="90">فقط اندازه (۹۰°)</button>
-        <button class="btn" id="fsWorst">بدترین جهت</button>
+        <button class="btn" id="fsWorst">بدترین</button>
       </div>
+      <h3>سایه‌ها روی خط</h3>
       <canvas class="chart" id="fsLine"></canvas>
-      <div class="kpis">${S.kpi('امتیاز جدایی (فیشر)', '', { id: 'fsJ', ac: true, big: true })}${S.kpi('بیماران اشتباه‌دسته‌بندی‌شده', '', { id: 'fsErr', big: true })}</div>
+      <h3>وزن هر ویژگی در θ</h3>
+      <div id="fsW"></div>
+      <div class="kpis">${S.kpi('امتیاز جدایی J', '', { id: 'fsJ', ac: true, big: true })}${S.kpi('اشتباه', '', { id: 'fsErr', big: true })}</div>
       <canvas class="chart" id="fsCurve"></canvas>
-      ${S.note('بهترین زاویه ≈ <b>' + fa(F.optAngle, 0) + '°</b> ← تومور ≈ <b>۲ برابر</b> سن اهمیت دارد.', 'ok', '⭐')}
       ${S.more(`<div class="formula">\\[J(\\theta)=\\frac{\\theta^TS_B\\,\\theta}{\\theta^TS_W\\,\\theta}\\]</div>
       <div class="formula sm">\\(\\theta\\propto S_W^{-1}(m_2-m_1)=${bm(F.SwInv.map(r => r.map(v => v * 1e4)), 2)}\\!\\times\\!10^{-4}\\begin{bmatrix}7.5\\\\17.5\\end{bmatrix}\\approx\\begin{bmatrix}${n(F.w[0], 4)}\\\\${n(F.w[1], 4)}\\end{bmatrix}\\)</div>
-      <div class="formula sm">\\(\\hat\\theta=\\dfrac{\\theta}{\\lVert\\theta\\rVert}\\approx\\begin{bmatrix}${n(F.u[0], 2)}\\\\${n(F.u[1], 2)}\\end{bmatrix}\\quad\\)</div>
-      <p style="font-size:.9em">در اسلاید ۳۴ با گرد کردن \\([0.45,\\ 0.9]\\) آمده است.</p>`, 'فرمول فیشر و محاسبه‌ی θ (اختیاری)')}
+      <div class="formula sm">\\(\\hat\\theta=\\dfrac{\\theta}{\\lVert\\theta\\rVert}\\approx\\begin{bmatrix}${n(F.u[0], 2)}\\\\${n(F.u[1], 2)}\\end{bmatrix}\\)</div>
+      <p style="font-size:.9em">در اسلاید ۳۴ با گرد کردن \\([0.45,\\ 0.9]\\) آمده است.</p>`, 'فرمول فیشر و محاسبه‌ی θ')}
     `,
     scene() {
       const g = new THREE.Group();
@@ -221,6 +214,8 @@
         const a = (st.ang * Math.PI) / 180, u = [Math.cos(a), Math.sin(a)];
         pr.set(u);
         if (!P) return;
+        S.$(P, '#fsW').innerHTML = [['🎂 سن', u[0], '#fbbf24'], ['📏 اندازه', u[1], '#a78bfa']].map(([l, v, c]) =>
+          `<div class="wf"><span>${l}</span><div><i style="right:0;width:${Math.abs(v) * 100}%;background:${c}"></i></div><b class="m">${v.toFixed(2)}</b></div>`).join('');
         S.$(P, '#fsAng').value = st.ang;
         S.$(P, '#fsAng-o').textContent = fa(st.ang, 1) + '°';
         const s = F.age.map((x, i) => u[0] * x + u[1] * F.size[i]);
@@ -270,24 +265,25 @@
   // =====================================================
   SLIDES.push({
     ch: 3, ref: 'اسلاید ۳۵',
-    title: 'بیمار جدید: ۵۰ ساله، تومور ۳۰ میلی‌متری',
-    sub: 'امتیاز را با مرز مقایسه می‌کنیم.',
+    title: 'تشخیص بیمار جدید',
     legend: [...classLegend, { c: '#ffffff', t: 'مرز تصمیم θᵀx = c', line: true }, { c: C.amber, t: 'بیمار جدید' }],
     panel: () => {
       const sl = F.age.map((a, i) => F.slideTheta[0] * a + F.slideTheta[1] * F.size[i]);
       return `
-      ${S.idea('🧮', 'امتیاز = ۰٫۴۵ × سن + ۰٫۹ × تومور')}
-      ${S.flow([{ e: '🧑', b: '۵۰ ساله', t: 'تومور ۳۰' }, { e: '🧮', b: '۴۹٫۵', t: 'امتیاز' }, { e: '⚖️', b: '< ۵۲٫۳', t: 'مرز' }, { e: '🟢', b: 'خوش‌خیم' }])}
-      <div class="kpis">${S.kpi('امتیاز بیمار', '۴۹٫۵', { big: true })}${S.kpi('مرز', '۵۲٫۳۱', { big: true })}${S.kpi('نتیجه', 'خوش‌خیم ✓', { big: true, style: 'color:var(--green)' })}</div>
-      ${S.tiles([{ e: '✅', b: '۷ از ۸', t: 'درست', c: '#34d399' }, { e: '❌', b: 'بیمار ۲', t: '۶۵ ساله، تومور ۳۰', c: '#fb7185' }])}
+      ${S.eq([{ v: '۰٫۴۵×۵۰', l: '🎂 سن', c: '#fbbf24' }, '+', { v: '۰٫۹×۳۰', l: '📏 تومور', c: '#a78bfa' }, '=', { v: '۴۹٫۵', l: 'امتیاز', c: '#34d399' }])}
+      ${S.numline({ min: 20, max: 90, ticks: [20, 40, 60, 80], height: 100,
+        zones: [{ from: 20, to: F.slideC, c: '#34d399', t: 'خوش‌خیم' }, { from: F.slideC, to: 90, c: '#fb7185', t: 'بدخیم' }],
+        marks: [...sl.map((v, i) => ({ v, c: CH[F.y[i]] })), { v: F.slideC, c: '#ffffff', bar: true, t: 'مرز ۵۲٫۳', up: 40 }, { v: 49.5, c: '#fbbf24', ring: true, r: 7, t: 'جدید', up: 24 }] })}
+      <div class="kpis">${S.kpi('نتیجه', 'خوش‌خیم ✓', { big: true, style: 'color:var(--green)' })}</div>
+      <h3>دقت روی داده‌ها: ۷ از ۸</h3>
+      ${S.people(sl.map((v, i) => { const bad = (v > F.slideC ? 1 : 0) !== F.y[i]; return { t: fa(i + 1), c: CH[F.y[i]], bad, mark: bad ? '✗' : '✓' }; }))}
       ${S.more(`<div class="formula sm">\\(h(x)=\\theta^Tx=[0.45\\ \\ 0.9]\\begin{bmatrix}50\\\\30\\end{bmatrix}=22.5+27=49.5\\)</div>
       <div class="formula sm">\\(c=\\theta^T\\cdot\\tfrac12(m_1+m_2)=[0.45\\ \\ 0.9]\\begin{bmatrix}43.75\\\\36.25\\end{bmatrix}\\approx 52.31\\)</div>
       ${S.tbl(['', 'θ', 'h(x)', 'c', 'نتیجه'], [
         ['اسلاید (گرد‌شده)', '<span class="m">[0.45, 0.9]</span>', fa(F.slideNewH, 2), fa(F.slideC, 2), pill(0)],
         ['دقیق (بردار یکه)', `<span class="m">[${n(F.u[0], 3)}, ${n(F.u[1], 3)}]</span>`, fa(F.exactNewH, 2), fa(F.exactC, 2), pill(0)],
       ], { hl: false })}
-      <p style="font-size:.9em">برای مرز قانون کلی وجود ندارد؛ وقتی دو گروه پراکندگی مشابهی دارند، وسطِ دو میانگین انتخاب خوبی است.</p>
-      ${S.tbl(['بیمار', 'θᵀx', 'تشخیص', 'واقعی'], sl.map((v, i) => [fa(i + 1) + ((v > F.slideC ? 1 : 0) !== F.y[i] ? ' ❌' : ''), fa(v, 2), pill(v > F.slideC ? 1 : 0), pill(F.y[i])]))}`, 'فرمول‌ها، عدد دقیق و جدول بیماران (اختیاری)')}
+      ${S.tbl(['بیمار', 'θᵀx', 'تشخیص', 'واقعی'], sl.map((v, i) => [fa(i + 1) + ((v > F.slideC ? 1 : 0) !== F.y[i] ? ' ❌' : ''), fa(v, 2), pill(v > F.slideC ? 1 : 0), pill(F.y[i])]))}`, 'فرمول‌ها و جدول بیماران')}
     `;
     },
     scene() {
